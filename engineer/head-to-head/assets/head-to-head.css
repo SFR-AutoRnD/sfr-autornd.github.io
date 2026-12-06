@@ -32,6 +32,7 @@ code { font-family: var(--mono); font-size: .86em; background: #eef3f9; border-r
 .intro h1 { font-size: clamp(2.2rem, 3.7vw, 3.1rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 600; margin-bottom: .95rem; }
 .intro h1 .vs { color: var(--muted); font-weight: 400; }
 .deck { max-width: 760px; font-size: 1.02rem; line-height: 1.8; color: var(--text-2); }
+.faceoff-logo { display: block; width: min(100%, 24rem); height: auto; margin: 1.1rem auto 0; }
 .glance { border: 1px solid #d4e4f0; border-radius: 14px; background: var(--bg-tint); padding: 1.15rem 1.3rem .5rem; }
 .glance-title { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue-deep); margin-bottom: .35rem; }
 .glance-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 92px; gap: .6rem; align-items: baseline; padding: .62rem 0; border-top: 1px solid var(--line); }
@@ -240,6 +241,7 @@ pre.code .c { color: #73879b; }
   .shell { padding-inline: 1.25rem; }
   .intro { grid-template-columns: 1fr; gap: 1.4rem; }
   .intro > div:first-child { padding-top: 0; }
+  .faceoff-logo { width: min(85%, 18rem); }
   .split { grid-template-columns: 1fr; }
   .side.cx { border-left: 0; }
   .callout { margin: 0 1.1rem 1.2rem; }
