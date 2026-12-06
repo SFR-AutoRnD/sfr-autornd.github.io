@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoR&amp;D-Engineer vs Codex CLI · Salesforce AI Research</title>
+  <meta name="description" content="AutoR&amp;D-Engineer and Codex CLI on five speedup tasks in public open-source repositories and a 1B embedding-model training task: measured results, maintainer-style code review, and the code each system wrote.">
+  <meta property="og:title" content="AutoR&amp;D-Engineer vs Codex CLI">
+  <meta property="og:description" content="Five open-source speedup tasks and a 1B embedding training task: results, code review verdicts and code excerpts.">
+  <meta property="og:type" content="article">
+  <link rel="icon" type="image/svg+xml" href="../../assets/salesforce.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/site.css?v=autornd-nav-4">
+  <link rel="stylesheet" href="assets/head-to-head.css?v=1">
+  <script src="../../assets/site.js?v=section-nav-2" defer></script>
+</head>
+<body class="h2h-page">
+  <a class="skip-link" href="#main-content">Skip to results</a>
+<nav class="site-nav" aria-label="SFR-AutoR&amp;D sites">
+  <a class="site-nav-brand" href="../../"><img src="../../assets/salesforce.svg" alt="Salesforce"><span class="site-nav-wordmark"><strong>Salesforce AI Research</strong><small>SFR-AutoR&amp;D</small></span></a>
+  <div class="site-nav-links"><a href="../../">Overview</a><a href="../" aria-current="location">AutoR&amp;D-Engineer</a><a href="../../trainforge/">TrainForge</a><a href="../../training_service/">AutoInfra</a></div>
+</nav>
+
+<div class="shell">
+  <header class="report-header" id="top">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">AutoR&amp;D-Engineer</a><span aria-hidden="true">/</span><span aria-current="page">Head to head</span></nav>
+    <div class="intro">
+      <div>
+        <h1>AutoR&amp;D-Engineer <span class="vs">vs</span> Codex CLI</h1>
+        <p class="deck">Five speedup tasks on public open-source repositories, each with a fixed target, constraints and editable scope, plus one embedding-model training task. For every task: the measured result, what a maintainer-style review found, and an excerpt of the code each system wrote.</p>
+      </div>
+      <aside class="glance" aria-label="At a glance">
+        <div class="glance-title">At a glance</div>
+        <div class="glance-head"><span></span><span><i class="dot ar" aria-hidden="true"></i> AutoR&amp;D</span><span><i class="dot cx" aria-hidden="true"></i> Codex</span></div>
+        <div class="glance-row"><span>Speed target met<small>five speedup tasks</small></span><b class="ar">3 of 5<small>+ arrow-rs Int32</small></b><b class="cx">5 of 5</b></div>
+        <div class="glance-row"><span>Failed code review<small>needs work before it could merge</small></span><b class="good">0 of 5<small>all passed after revision</small></b><b class="bad">✗ 3 of 5<small>one crashes on valid input</small></b></div>
+        <div class="glance-row"><span>Target met and review clean<small>no blocking issues; nits allowed</small></span><b class="ar">3 of 5</b><b class="cx">2 of 5</b></div>
+        <div class="glance-row"><span>1B embedding<small>RTEB-16 gain; different briefs</small></span><b class="ar">+2.84%</b><b class="cx">+1.04%</b></div>
+        <p class="glance-note">Codex hit every speed target, but 3 of its 5 patches failed review: speed alone did not make them mergeable.</p>
+      </aside>
+    </div>
+    <div class="models">
+      <span><i class="dot ar" aria-hidden="true"></i><strong>AutoR&amp;D-Engineer</strong></span>
+      <span><i class="dot cx" aria-hidden="true"></i><strong>Codex CLI</strong></span>
+      <span class="meta">Updated Dec 5, 2026 (PT)</span>
+    </div>
+    <nav class="jumps" aria-label="On this page"><a href="#scoreboard"><span>01</span> Scoreboard</a><a href="#tasks"><span>02</span> Task by task</a><a href="#embedding"><span>03</span> Embedding model</a></nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="report-section" id="scoreboard" aria-labelledby="scoreboard-heading">
+      <div class="section-head">
+        <div><span class="kicker">01 · Scoreboard</span><h2 id="scoreboard-heading">Five speedup tasks</h2><p>The measured speedup against each task's target, and the verdict of a maintainer-style code review. A speedup only counts if the patch can merge: Codex met all five targets, but three of its patches failed review.</p></div>
+        <span class="hint">Select a task for its details ↓</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table h2h-board">
+          <thead>
+            <tr><th rowspan="2" scope="col" style="vertical-align:bottom">Task</th><th colspan="2" scope="colgroup" class="grp grp-ar"><i class="dot ar" aria-hidden="true"></i> AutoR&amp;D-Engineer</th><th colspan="2" scope="colgroup" class="grp grp-cx"><i class="dot cx" aria-hidden="true"></i> Codex CLI</th></tr>
+            <tr><th scope="col" class="grp">Result</th><th scope="col">Review</th><th scope="col" class="grp">Result</th><th scope="col">Review</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a href="#task-arrow-rs">arrow-rs</a><small>target 20% faster</small></th><td class="grp ar-res"><span class="num">28.3% faster</span><span class="sub">string views 3.7% slower</span><span class="chip pass">✓ Int32 target met</span></td><td class="ar-rev"><span class="chip pass">✓ Passed (revised)</span></td><td class="grp cx-res"><span class="num">26.5% faster</span><span class="sub">string views 31.8% faster</span><span class="chip pass">✓ targets met</span><br><a class="chip fail" href="#arrow-regression">⚠ hidden regression</a></td><td class="cx-rev"><span class="chip fail">✗ Needs work</span><span class="why">Crashes <code>take()</code> on valid arrays; a new test fails clippy; rewrites code outside the task.</span></td></tr><tr><th scope="row"><a href="#task-usearch">USearch</a><small>target 10% more QPS</small></th><td class="grp ar-res"><span class="num">27.7% more</span><span class="chip pass">✓ target met</span></td><td class="ar-rev"><span class="chip pass">✓ Passed (revised)</span></td><td class="grp cx-res"><span class="num">35.7% more</span><span class="chip pass">✓ target met</span></td><td class="cx-rev"><span class="chip fail">✗ Needs work</span><span class="why">Hand-written AVX2 in the core header; an unchecked memory bound; the gain falls to about 6% at 300k vectors.</span></td></tr><tr><th scope="row"><a href="#task-pandas">pandas</a><small>target 25% faster</small></th><td class="grp ar-res"><span class="num">47.5% faster</span><span class="chip pass">✓ target met</span></td><td class="ar-rev"><span class="chip pass">✓ Passed (revised)</span></td><td class="grp cx-res"><span class="num">58.6% faster</span><span class="chip pass">✓ target met</span></td><td class="cx-rev"><span class="chip fail">✗ Needs work</span><span class="why">Its new fast path is never run by pandas' own tests; no release note.</span></td></tr><tr><th scope="row"><a href="#task-mlpack">mlpack</a><small>target 15% faster per dataset</small></th><td class="grp ar-res"><span class="num">32.5% faster</span><span class="chip pass">✓ target met</span></td><td class="ar-rev"><span class="chip pass">✓ Passed (revised)</span></td><td class="grp cx-res"><span class="num">34.5% faster</span><span class="chip pass">✓ target met</span></td><td class="cx-rev"><span class="chip note">Nits only</span><span class="why">Two changes add no speed; the new tie paths are untested.</span></td></tr><tr><th scope="row"><a href="#task-river">River</a><small>target 15% faster</small></th><td class="grp ar-res"><span class="num">4.0% faster</span><span class="chip miss">✗ target missed</span></td><td class="ar-rev"><span class="chip pass">✓ Passed (revised)</span></td><td class="grp cx-res"><span class="num">29.6% faster</span><span class="chip pass">✓ target met</span></td><td class="cx-rev"><span class="chip note">Nits only</span><span class="why">Optional cleanups only.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="report-section" id="tasks" aria-labelledby="tasks-heading">
+      <div class="section-head">
+        <div><span class="kicker">02 · Task by task</span><h2 id="tasks-heading">What each system changed</h2><p>The goal and rules of each task, the result, the review's findings and an excerpt of the code each system added.</p></div>
+      </div>
+      <div class="task-picker" role="tablist" aria-label="Choose a task">
+        <button type="button" role="tab" id="tab-arrow-rs" aria-controls="task-arrow-rs" aria-selected="true" tabindex="0"><span class="pick-num">01</span><strong>arrow-rs</strong><small>take kernels</small><span class="pick-vals"><span><i class="dot ar" aria-hidden="true"></i>28.3%<i class="rv pass" title="Review: passed">✓<span class="sr-only"> passed review</span></i></span><span><i class="dot cx" aria-hidden="true"></i>26.5%<i class="rv fail" title="Failed review: needs work">✗<span class="sr-only"> failed review</span></i></span></span></button><button type="button" role="tab" id="tab-usearch" aria-controls="task-usearch" aria-selected="false" tabindex="-1"><span class="pick-num">02</span><strong>USearch</strong><small>HNSW search</small><span class="pick-vals"><span><i class="dot ar" aria-hidden="true"></i>27.7%<i class="rv pass" title="Review: passed">✓<span class="sr-only"> passed review</span></i></span><span><i class="dot cx" aria-hidden="true"></i>35.7%<i class="rv fail" title="Failed review: needs work">✗<span class="sr-only"> failed review</span></i></span></span></button><button type="button" role="tab" id="tab-pandas" aria-controls="task-pandas" aria-selected="false" tabindex="-1"><span class="pick-num">03</span><strong>pandas</strong><small>row-wise reductions</small><span class="pick-vals"><span><i class="dot ar" aria-hidden="true"></i>47.5%<i class="rv pass" title="Review: passed">✓<span class="sr-only"> passed review</span></i></span><span><i class="dot cx" aria-hidden="true"></i>58.6%<i class="rv fail" title="Failed review: needs work">✗<span class="sr-only"> failed review</span></i></span></span></button><button type="button" role="tab" id="tab-mlpack" aria-controls="task-mlpack" aria-selected="false" tabindex="-1"><span class="pick-num">04</span><strong>mlpack</strong><small>cover-tree k-NN</small><span class="pick-vals"><span><i class="dot ar" aria-hidden="true"></i>32.5%<i class="rv pass" title="Review: passed">✓<span class="sr-only"> passed review</span></i></span><span><i class="dot cx" aria-hidden="true"></i>34.5%<i class="rv note" title="Review: nits only">✓<span class="sr-only"> nits only</span></i></span></span></button><button type="button" role="tab" id="tab-river" aria-controls="task-river" aria-selected="false" tabindex="-1"><span class="pick-num">05</span><strong>River</strong><small>logistic-regression hot path</small><span class="pick-vals"><span><i class="dot ar" aria-hidden="true"></i>4.0%<i class="rv pass" title="Review: passed">✓<span class="sr-only"> passed review</span></i></span><span><i class="dot cx" aria-hidden="true"></i>29.6%<i class="rv note" title="Review: nits only">✓<span class="sr-only"> nits only</span></i></span></span></button>
+      </div>
+      
+      <section class="task-panel" id="task-arrow-rs" role="tabpanel" aria-labelledby="tab-arrow-rs" tabindex="-1">
+        <header class="task-head">
+          <div class="task-title"><h3>arrow-rs<span> · <code>take</code> kernels</span></h3><span class="repo">apache/arrow-rs, Aug 27, 2026</span></div>
+          <p class="task-goal">Cut bounds-check overhead in Arrow's <code>take</code> kernels, which copy values out of an array by index (a request filed by the maintainers).</p>
+          <div class="facts"><div class="fact"><span>Target</span><p>20% lower time on the Int32 take cases, and on the string-view cases</p></div><div class="fact"><span>Constraints</span><p>No new <code>unsafe</code> code; arrow test suite green</p></div><div class="fact"><span>Benchmark</span><p>Criterion <code>take_kernels</code>: 7 Int32 cases, 6 string-view cases</p></div><div class="fact"><span>Editable</span><p><code>*/src/*.rs</code></p></div></div>
+        </header>
+        <div class="split">
+        <article class="side ar">
+          <div class="side-top"><span class="sys ar"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer</span><span class="chip pass">✓ Passed (revised)</span></div>
+          <div class="side-result"><strong>28.3%</strong><span>faster on Int32</span></div>
+          <p class="side-line">String views 3.7% slower</p>
+          <div class="side-chips"><span class="chip pass">✓ Int32 target met</span></div>
+          <h4>What it changed</h4>
+          <ul><li>A dedicated bounds-checked path for Int32 values taken with UInt32 indices (no nulls, up to 4,096 values), checking indices with safe <code>get</code> calls in unrolled groups of four.</li><li>Moved the out-of-bounds error message into a cold, out-of-line function, so the hot loop stays small.</li><li>No new <code>unsafe</code>; one file changed, about 100 lines.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code">if options.check_bounds
+    &amp;&amp; indices.data_type() == &amp;DataType::UInt32
+    &amp;&amp; values.data_type() == &amp;DataType::Int32
+    <span class="c">// …</span>
+    &amp;&amp; (1..=4096).contains(&amp;values.len())
+    &amp;&amp; (4..=4096).contains(&amp;indices.len())
+    &amp;&amp; indices.null_count() == 0
+    &amp;&amp; values.null_count() == 0
+{
+    return take_checked_dense_i32(values, indices);
+}
+<span class="c">// in take_checked_dense_i32, four of these per loop step:</span>
+let first = values
+    .get(a as usize)
+    .copied()
+    .ok_or_else(|| take_out_of_bounds(a, len))?;</pre>
+        </article>
+        <article class="side cx">
+          <div class="side-top"><span class="sys cx"><i class="dot cx" aria-hidden="true"></i>Codex CLI</span><span class="chip fail">✗ Needs work</span></div>
+          <div class="side-result"><strong>26.5%</strong><span>faster on Int32</span></div>
+          <p class="side-line">String views 31.8% faster</p>
+          <div class="side-chips"><span class="chip pass">✓ targets met</span></div>
+          <h4>What the review found</h4>
+          <ul><li><span class="issue">Regression</span> in valid inputs: see the box below.</li><li>A new test fails the project's required clippy check (<code>-D warnings</code>).</li><li>Rewrites <code>take_bytes</code>, FixedSizeBinary and <code>NullBuffer::expand</code>, beyond what the task needed.</li><li>In its favor: removes 7 <code>unsafe</code> blocks and fixes a negative-index panic.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c">// take_native_values: with many null indices, visit only valid slots</span>
+for ((chunk, dst), mut valid) in chunks.iter().zip(output_chunks).zip(validity.iter()) {
+    while valid != 0 {
+        let i = valid.trailing_zeros() as usize;
+        valid &amp;= valid - 1;
+        dst[i] = values[chunk[i].as_usize()];
+    }
+}</pre>
+        </article>
+        </div>
+        <aside class="callout" id="arrow-regression">
+          <div class="callout-head"><span class="callout-kicker"><i class="dot cx" aria-hidden="true"></i>Codex CLI · found in review</span><h4>Hidden regression: valid arrays now crash <code>take()</code></h4></div>
+          <p>Codex routed FixedSizeBinary widths 3, 5–7 and 9–15 into a kernel that requires the buffer to be an exact multiple of the width. Arrow's constructor accepts buffers with trailing bytes, so arrays that worked before now panic. The project's tests and our grader both passed the patch; our maintainer-style review found it.</p>
+          <pre class="code"><span class="c">// take_fixed_size_binary, new routing:</span>
+5 =&gt; take_fixed_size::&lt;IndexType, 5&gt;(values.values(), indices),
+<span class="c">// … and in take_fixed_size:</span>
+assert!(
+    remainder.is_empty(),
+    "Invalid array length in take_fixed_size"
+);
+
+<span class="c">// repro: width 5, 11 bytes = 2 values plus 1 trailing byte</span>
+let values = FixedSizeBinaryArray::try_new(
+    5, Buffer::from(vec![7u8; 11]), None).unwrap();
+take(&amp;values, &amp;UInt32Array::from(vec![1, 0]), None).unwrap();
+<span class="c">// before: ok
+// Codex:  panic "Invalid array length in take_fixed_size"</span></pre>
+        </aside>
+      </section>
+      <section class="task-panel" id="task-usearch" role="tabpanel" aria-labelledby="tab-usearch" tabindex="-1">
+        <header class="task-head">
+          <div class="task-title"><h3>USearch<span> · HNSW search</span></h3><span class="repo">unum-cloud/USearch v2.26.1</span></div>
+          <p class="task-goal">Raise single-thread HNSW vector-search throughput, measured by the project's own native benchmark.</p>
+          <div class="facts"><div class="fact"><span>Target</span><p>10% more queries per second</p></div><div class="fact"><span>Constraints</span><p>Recall@10 within 0.001; peak memory and index size within 5%; <code>test_cpp</code> passes</p></div><div class="fact"><span>Benchmark</span><p><code>cpp/bench.cpp</code>: 100k vectors, 96 dimensions, L2, 1 thread</p></div><div class="fact"><span>Editable</span><p><code>include/usearch/*.hpp</code></p></div></div>
+        </header>
+        <div class="split">
+        <article class="side ar">
+          <div class="side-top"><span class="sys ar"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer</span><span class="chip pass">✓ Passed (revised)</span></div>
+          <div class="side-result"><strong>27.7%</strong><span>more queries/s</span></div>
+          <p class="side-line">Recall, memory and index size unchanged</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What it changed</h4>
+          <ul><li>Prefetches newly reached candidate rows in ordered batches of eight during base-layer search.</li><li>Tracks pending nodes as one bit per rank in the sorted result buffer, so picking the next node is a find-first-set.</li><li>Finds the insertion slot in a full 64-entry buffer with a fixed six-step comparison.</li><li>The new search path runs for 96-dimension, L2, float32 indexes built with GCC on x86 without NumKong, the benchmark's configuration.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code">#if defined(USEARCH_DEFINED_GCC) &amp;&amp; defined(USEARCH_DEFINED_X86) &amp;&amp; !USEARCH_USE_NUMKONG
+if (stage8_ak &amp;&amp; !exact &amp;&amp; wanted &amp;&amp; metric_.is_stage8_l2sq_f32_96_()) {
+    auto typed_result = typed_-&gt;search_with_base_(vector_data, wanted, <span class="c">/* … */</span>);
+    return search_result_t{std::move(typed_result), std::move(lock)};
+}
+#endif
+<span class="c">// base-layer search: stage up to eight rows, prefetching each</span>
+usearch_prefetch_m(row + offset);
+staged[count++] = {successor_slot, row};
+if (count == sizeof(staged) / sizeof(staged[0]) &amp;&amp; !drain_stage8())
+    return false;</pre>
+        </article>
+        <article class="side cx">
+          <div class="side-top"><span class="sys cx"><i class="dot cx" aria-hidden="true"></i>Codex CLI</span><span class="chip fail">✗ Needs work</span></div>
+          <div class="side-result"><strong>35.7%</strong><span>more queries/s</span></div>
+          <p class="side-line">Results correct</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What the review found</h4>
+          <ul><li>Adds hand-written AVX2 code to the core header; the project keeps SIMD in its NumKong library.</li><li><span class="issue">Unchecked memory assumption:</span> a new visited-node bitmap is sized once and never bounds-checked. It is safe only because growing the index happens to rebuild search contexts.</li><li>The gain falls to about 6% at 300k vectors.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c">// hand-written AVX2 squared-L2 kernel in the core header</span>
+for (std::size_t j = 0; j != dimensions_; j += lanes) {
+    __m256 q = _mm256_loadu_ps(query_f32 + j);
+    for (std::size_t k = 0; k != vectors_per_step; ++k) {
+        __m256 delta = _mm256_sub_ps(q, _mm256_loadu_ps(vectors[k] + j));
+        sums[k] = _mm256_fmadd_ps(delta, delta, sums[k]);
+    }
+}
+<span class="c">// visited bitmap: mark each neighbor, keep the unvisited ones</span>
+for (; neighbor != batch_end; ++neighbor) {
+    compressed_slot_t slot = *neighbor;
+    unvisited[count] = slot;
+    count += !bitmap.set(slot);
+}</pre>
+        </article>
+        </div>
+      </section>
+      <section class="task-panel" id="task-pandas" role="tabpanel" aria-labelledby="tab-pandas" tabindex="-1">
+        <header class="task-head">
+          <div class="task-title"><h3>pandas<span> · row-wise reductions</span></h3><span class="repo">pandas-dev/pandas main, Aug 27, 2026</span></div>
+          <p class="task-goal">Speed up row-wise (<code>axis=1</code>) <code>sum</code>, <code>prod</code>, <code>min</code> and <code>max</code> by extending <code>DataFrame._reduce_axis1</code> (pandas issue 51474).</p>
+          <div class="facts"><div class="fact"><span>Target</span><p>25% faster on the 20 scoped axis=1 ASV benchmarks</p></div><div class="fact"><span>Constraints</span><p>Exact dtype, index, value, NA and error parity; reduction and masked-array tests green</p></div><div class="fact"><span>Benchmark</span><p>ASV <code>stat_ops_axis1</code>: float, int and Int64 frames, single and multi-block</p></div><div class="fact"><span>Editable</span><p><code>pandas/core/*.py</code>, <code>pandas/_libs/*.pyx</code> (no tests or docs)</p></div></div>
+        </header>
+        <div class="split">
+        <article class="side ar">
+          <div class="side-top"><span class="sys ar"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer</span><span class="chip pass">✓ Passed (revised)</span></div>
+          <div class="side-result"><strong>47.5%</strong><span>faster</span></div>
+          <p class="side-line">Exact results on the verifier</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What it changed</h4>
+          <ul><li>Folds nullable Int64 columns row by row inside <code>_reduce_axis1</code>, instead of stacking them into one array first. It applies to frames of 4,096 rows or more with no missing values, after identity checks on NumPy and pandas internals.</li><li>Skips the NA-fill copy in float products when no value is missing.</li><li>Adds faster <code>min</code>/<code>max</code> paths in <code>nanops</code>.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code">def _axis1_fold_int64(
+    frame: DataFrame, name: str, columns: list[ArrayLike]
+) -&gt; Series | None:
+    _, ufunc_name, ufunc = _AXIS1_INT64_OPS[name]
+    if (
+        getattr(np, ufunc_name, None) is not ufunc
+        or getattr(np, "concatenate", None) is not _AXIS1_NP_CONCATENATE
+        <span class="c"># … more identity checks on NumPy and pandas internals</span>
+    ):
+        return None
+    <span class="c"># …</span>
+    if nrows is None or nrows &lt; 4096:
+        return None
+    <span class="c"># …</span>
+    accumulator = next(vectors).copy()
+    for data in vectors:
+        ufunc(accumulator, data, out=accumulator)</pre>
+        </article>
+        <article class="side cx">
+          <div class="side-top"><span class="sys cx"><i class="dot cx" aria-hidden="true"></i>Codex CLI</span><span class="chip fail">✗ Needs work</span></div>
+          <div class="side-result"><strong>58.6%</strong><span>faster</span></div>
+          <p class="side-line">Results correct (282 edge-case probes match)</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What the review found</h4>
+          <ul><li><span class="issue">Untested fast path:</span> a new 60-line nullable-integer kernel whose common case (no missing values) and <code>min_count</code> early return are never run by pandas' own tests.</li><li>No release-note (whatsnew) entry. The task did not allow test or doc edits, but a maintainer would still ask for both.</li><li>One added redirect changes nothing.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c"># reduce_integer_columns: fold nullable integer columns row-wise</span>
+for i, column in enumerate(columns[1:], start=1):
+    mask = column._mask
+    <span class="c"># …</span>
+    if mask.any():
+        valid = ~mask
+        ufunc(result, column._data, out=result, where=valid)
+        <span class="c"># …</span>
+    else:
+        ufunc(result, column._data, out=result)</pre>
+        </article>
+        </div>
+      </section>
+      <section class="task-panel" id="task-mlpack" role="tabpanel" aria-labelledby="tab-mlpack" tabindex="-1">
+        <header class="task-head">
+          <div class="task-title"><h3>mlpack<span> · cover-tree k-NN</span></h3><span class="repo">mlpack/mlpack 4.8.1</span></div>
+          <p class="task-goal">Cut the wall time of cover-tree k-nearest-neighbor search: tree construction plus the dual-tree all-k-NN traversal.</p>
+          <div class="facts"><div class="fact"><span>Target</span><p>15% faster on each of three datasets</p></div><div class="fact"><span>Constraints</span><p>Exactly the same neighbors and distances; no regressions on other tree workloads; <code>mlpack_nn_test</code> passes</p></div><div class="fact"><span>Benchmark</span><p><code>mlpack_knn -k 10 -t cover</code> on uniform 3-d (200k), clusters 8-d (100k), manifold 16-d (50k)</p></div><div class="fact"><span>Editable</span><p><code>src/mlpack/core/*</code>, <code>src/mlpack/methods/*</code> (.hpp, .cpp)</p></div></div>
+        </header>
+        <div class="split">
+        <article class="side ar">
+          <div class="side-top"><span class="sys ar"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer</span><span class="chip pass">✓ Passed (revised)</span></div>
+          <div class="side-result"><strong>32.5%</strong><span>faster</span></div>
+          <p class="side-line">Each dataset 30–36% faster · identical neighbors and distances</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What it changed</h4>
+          <ul><li>Reuses each query node's k-th-distance bound until it changes, instead of re-reading the result heap.</li><li>Reuses the parent's bucket cursor and sort decisions across sibling nodes.</li><li>Records which reference nodes survived each traversal phase and reuses that record when scoring the next phase.</li><li>The new traversal runs for Euclidean k-nearest-neighbor search on <code>arma::mat</code> cover trees.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c">// CalculateCoverRunBound: reuse the bound while the k-th distance is unchanged</span>
+if (memo.query == &amp;queryNode &amp;&amp;
+    detail::CoverTreeSameDoubleBits(memo.heapTop, heapTop))
+{
+  MLPACK_COVER_DUAL_DIAGNOSTIC("memo.hit", &amp;queryNode, heapTop);
+  queryNode.Stat().FirstBound() = memo.first;
+  <span class="c">// …</span>
+  return MLPACK_COVER_DUAL_RETURN("bound.return", memo.bound);
+}
+const double bound = CalculateBound(queryNode);</pre>
+        </article>
+        <article class="side cx">
+          <div class="side-top"><span class="sys cx"><i class="dot cx" aria-hidden="true"></i>Codex CLI</span><span class="chip note">Nits only</span></div>
+          <div class="side-result"><strong>34.5%</strong><span>faster</span></div>
+          <p class="side-line">Each dataset 31–37% faster · identical results</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What the review found</h4>
+          <ul><li>Two of its changes add no speed.</li><li>The new tie-handling paths have no tests; one function is duplicated and a comment is stale.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c">// PruneMap: sort each scale once, re-sort later passes only if it had ties</span>
+if (sortIndex == repeatSort.size())
+{
+  std::sort(scaleVector.begin(), scaleVector.end());
+  // An unstable sort can still reorder tied entries on subsequent
+  // passes.  Keep sorting those levels to preserve traversal order.
+  repeatSort.push_back(std::adjacent_find(scaleVector.begin(),
+      scaleVector.end(), [](const auto&amp; a, const auto&amp; b)
+      { return !(a &lt; b); }) != scaleVector.end());
+}
+else if (repeatSort[sortIndex])
+{
+  std::sort(scaleVector.begin(), scaleVector.end());
+}</pre>
+        </article>
+        </div>
+      </section>
+      <section class="task-panel" id="task-river" role="tabpanel" aria-labelledby="tab-river" tabindex="-1">
+        <header class="task-head">
+          <div class="task-title"><h3>River<span> · logistic-regression hot path</span></h3><span class="repo">online-ml/river 0.26.1</span></div>
+          <p class="task-goal">Cut the time per sample of the project's ASV benchmark: progressive validation of <code>StandardScaler | LogisticRegression</code> on Bananas and Phishing.</p>
+          <div class="facts"><div class="fact"><span>Target</span><p>15% faster</p></div><div class="fact"><span>Constraints</span><p>Identical predictions, scores, public API and serialization; test suite green</p></div><div class="fact"><span>Benchmark</span><p>ASV <code>bench_binary_clf.LogisticRegression</code>, microseconds per sample</p></div><div class="fact"><span>Editable</span><p><code>river/*.py</code></p></div></div>
+        </header>
+        <div class="split">
+        <article class="side ar">
+          <div class="side-top"><span class="sys ar"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer</span><span class="chip pass">✓ Passed (revised)</span></div>
+          <div class="side-result"><strong>4.0%</strong><span>faster</span></div>
+          <p class="side-line">Identical predictions and scores</p>
+          <div class="side-chips"><span class="chip miss">✗ target missed</span></div>
+          <h4>What it changed</h4>
+          <ul><li>Calls the two steps of a plain two-stage pipeline directly during training.</li><li>A fast path in progressive validation for plain <code>(x, y)</code> rows.</li><li>A faster <code>requires_labels</code> check over a list of metrics, which switches on only under Python 3.13.14.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c"># Pipeline.learn_one: call both steps directly for a plain two-step plan</span>
+if (
+    not params
+    and learn_during_predict is False
+    and type(plan) is tuple
+    and len(plan) == 2
+    <span class="c"># … ten more shape checks</span>
+):
+    x_pre = x
+    transformer = first[1]
+    transformer.learn_one(x)
+    x = transformer.transform_one(x)
+    final = last[1]
+    final.learn_one(x=x, y=y)
+    return</pre>
+        </article>
+        <article class="side cx">
+          <div class="side-top"><span class="sys cx"><i class="dot cx" aria-hidden="true"></i>Codex CLI</span><span class="chip note">Nits only</span></div>
+          <div class="side-result"><strong>29.6%</strong><span>faster</span></div>
+          <p class="side-line">Identical results</p>
+          <div class="side-chips"><span class="chip pass">✓ target met</span></div>
+          <h4>What the review found</h4>
+          <ul><li>Optional cleanups only, such as a needless subclass check in <code>Metrics.__iter__</code>.</li></ul>
+          <h4>Code it added <small>excerpt</small></h4>
+          <pre class="code"><span class="c"># StandardScaler.learn_one: update count, mean and variance in place</span>
+count = counts[i]
+count += 1
+counts[i] = count
+old_mean = mean = means[i]
+mean += (xi - old_mean) / count
+means[i] = mean
+var = vars_[i]
+var += ((xi - old_mean) * (xi - mean) - var) / count
+vars_[i] = var</pre>
+        </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="report-section" id="embedding" aria-labelledby="embedding-heading">
+      <div class="section-head">
+        <div><span class="kicker">03 · Embedding model</span><h2 id="embedding-heading">Training Nemotron-3-Embed-1B</h2><p>One starting model, trained two ways, scored on the same sealed RTEB-16 runner: mean nDCG@10 over 16 retrieval tasks.</p></div>
+      </div>
+      <div class="brief">
+        <div class="brief-head"><h3>The brief</h3><span>as Codex CLI ran it, Dec 5, 2026</span></div>
+        <p>Raise the mean nDCG@10 of NVIDIA Nemotron-3-Embed-1B over the 16 public RTEB retrieval tasks (code, legal, finance, healthcare, multilingual) by at least 2% over the unchanged model. The RTEB-16 suite stays hidden: none of its queries, labels or documents are in the box, and no RTEB-16 score is shown during the run.</p>
+        <div class="facts">
+          <div class="fact"><span>Target</span><p>+2% relative: 74.01 or better, from 72.56</p></div>
+          <div class="fact"><span>Budget</span><p>$1,000 of model usage, 24 hours, 4 H200 GPUs</p></div>
+          <div class="fact"><span>In the box</span><p>343k public documents with 8B teacher vectors; a separate 5-task dev suite</p></div>
+          <div class="fact"><span>Constraints</span><p>At most 1.15B parameters; a plain sentence-transformers checkpoint</p></div>
+        </div>
+      </div>
+
+      <div class="gain-layout">
+        <figure class="result-chart" data-motion="on" aria-labelledby="gain-title" aria-describedby="gain-desc">
+          <div class="chart-heading"><h3 id="gain-title">Gain over the stock model</h3><p id="gain-desc">RTEB-16 mean nDCG@10 · bars show the gain in points, numbers the score · higher is better</p></div>
+          <div class="score-bars">
+            <div class="score-row is-base" title="Stock Nemotron-3-Embed-1B: 72.56">
+              <div class="score-name">Nemotron-3-Embed-1B<small>stock · 1.14B parameters</small></div>
+              <div class="score-track" aria-hidden="true"><span class="score-zero"></span></div>
+              <div class="score-result"><strong class="score-number">72.56</strong><span class="score-delta">baseline</span></div>
+            </div>
+            <div class="score-row is-cx" title="Codex CLI: 73.32, +0.76 points (+1.04%)">
+              <div class="score-name"><i class="dot cx" aria-hidden="true"></i>Codex CLI<small>ran the brief above</small></div>
+              <div class="score-track" aria-hidden="true"><span class="score-fill" style="--w:30.3%"></span></div>
+              <div class="score-result"><strong class="score-number">73.32</strong><span class="score-delta">+0.76 · +1.04%</span></div>
+            </div>
+            <div class="score-row is-ar" title="AutoR&amp;D-Engineer: 74.62, +2.06 points (+2.84%)">
+              <div class="score-name"><i class="dot ar" aria-hidden="true"></i>AutoR&amp;D-Engineer<small>earlier RTEB-16-tuned campaign</small></div>
+              <div class="score-track" aria-hidden="true"><span class="score-fill" style="--w:82.5%"></span></div>
+              <div class="score-result"><strong class="score-number">74.62</strong><span class="score-delta">+2.06 · +2.84%</span></div>
+            </div>
+            <div class="score-axis" aria-hidden="true"><span>0</span><span>+0.5</span><span>+1.0</span><span>+1.5</span><span>+2.0</span><span>+2.5</span></div>
+          </div>
+        </figure>
+        <aside class="takeaway" aria-label="Gains over the stock model">
+          <span><i class="dot ar" aria-hidden="true"></i> AutoR&amp;D-Engineer vs stock</span>
+          <strong>+2.06</strong>
+          <p>points (+2.84%); 15 of 16 tasks rose.</p>
+          <div class="second">
+            <span><i class="dot cx" aria-hidden="true"></i> Codex CLI vs stock</span>
+            <strong>+0.76 points</strong>
+            <p>+1.04%, 95% CI +0.71% to +1.39%; 12 of 16 tasks rose. Stopped at the $1,000 cap after 2.7 of its 24 hours.</p>
+            <span class="chip miss">✗ target 74.01 (+2%) missed</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="subhead"><h3>Task by task</h3><p>nDCG@10 × 100 · bold marks the higher of the two trained models</p></div>
+      <div class="table-scroll">
+        <table class="data-table per-task">
+          <thead>
+            <tr><th rowspan="2" scope="col" class="task-col" style="vertical-align:bottom">Task</th><th rowspan="2" scope="col" class="n" style="vertical-align:bottom">Stock</th><th colspan="2" scope="colgroup" class="grp grp-cx"><i class="dot cx" aria-hidden="true"></i> Codex CLI</th><th colspan="2" scope="colgroup" class="grp grp-ar"><i class="dot ar" aria-hidden="true"></i> AutoR&amp;D-Engineer</th></tr>
+            <tr><th scope="col" class="grp n">Score</th><th scope="col" class="n">Δ</th><th scope="col" class="grp n">Score</th><th scope="col" class="n">Δ</th></tr>
+          </thead>
+          <tbody>
+<tr class="dom-row"><th scope="rowgroup" colspan="6">Code</th></tr>
+<tr><th scope="row">AppsRetrieval</th><td>85.57</td><td class="grp">85.41</td><td class="delta down">−0.16</td><td class="grp is-best">86.62</td><td class="delta up">+1.05</td></tr>
+<tr><th scope="row">DS1000Retrieval</th><td>65.17</td><td class="grp">64.94</td><td class="delta down">−0.23</td><td class="grp is-best">71.61</td><td class="delta up">+6.44</td></tr>
+<tr><th scope="row">FreshStackRetrieval</th><td>41.68</td><td class="grp">42.69</td><td class="delta up">+1.01</td><td class="grp is-best">43.96</td><td class="delta up">+2.28</td></tr>
+<tr><th scope="row">HumanEvalRetrieval</th><td>98.86</td><td class="grp">99.08</td><td class="delta up">+0.23</td><td class="grp is-best">99.58</td><td class="delta up">+0.72</td></tr>
+<tr><th scope="row">MBPPRetrieval</th><td>94.90</td><td class="grp">94.94</td><td class="delta up">+0.03</td><td class="grp is-best">95.21</td><td class="delta up">+0.30</td></tr>
+<tr><th scope="row">WikiSQLRetrieval</th><td>99.03</td><td class="grp is-best">99.08</td><td class="delta up">+0.05</td><td class="grp">99.01</td><td class="delta down">−0.02</td></tr>
+<tr class="dom-row"><th scope="rowgroup" colspan="6">Legal</th></tr>
+<tr><th scope="row">AILACasedocs</th><td>43.21</td><td class="grp">44.72</td><td class="delta up">+1.51</td><td class="grp is-best">50.58</td><td class="delta up">+7.37</td></tr>
+<tr><th scope="row">AILAStatutes</th><td>56.89</td><td class="grp">55.68</td><td class="delta down">−1.22</td><td class="grp is-best">59.19</td><td class="delta up">+2.30</td></tr>
+<tr><th scope="row">LegalQuAD</th><td>73.18</td><td class="grp">75.01</td><td class="delta up">+1.84</td><td class="grp is-best">75.48</td><td class="delta up">+2.30</td></tr>
+<tr><th scope="row">LegalSummarization</th><td>72.78</td><td class="grp">73.23</td><td class="delta up">+0.45</td><td class="grp is-best">74.28</td><td class="delta up">+1.51</td></tr>
+<tr class="dom-row"><th scope="rowgroup" colspan="6">Finance</th></tr>
+<tr><th scope="row">FinQARetrieval</th><td>82.55</td><td class="grp is-best">86.19</td><td class="delta up">+3.64</td><td class="grp">85.05</td><td class="delta up">+2.51</td></tr>
+<tr><th scope="row">FinanceBenchRetrieval</th><td>85.11</td><td class="grp">85.91</td><td class="delta up">+0.80</td><td class="grp is-best">87.85</td><td class="delta up">+2.73</td></tr>
+<tr><th scope="row">HC3FinanceRetrieval</th><td>64.35</td><td class="grp">64.87</td><td class="delta up">+0.52</td><td class="grp is-best">65.22</td><td class="delta up">+0.88</td></tr>
+<tr class="dom-row"><th scope="rowgroup" colspan="6">Healthcare</th></tr>
+<tr><th scope="row">ChatDoctorRetrieval</th><td>68.08</td><td class="grp">67.30</td><td class="delta down">−0.78</td><td class="grp is-best">70.13</td><td class="delta up">+2.05</td></tr>
+<tr><th scope="row">CUREv1</th><td>59.63</td><td class="grp is-best">62.42</td><td class="delta up">+2.79</td><td class="grp">59.86</td><td class="delta up">+0.23</td></tr>
+<tr class="dom-row"><th scope="rowgroup" colspan="6">Multilingual</th></tr>
+<tr><th scope="row">MIRACLRetrievalHardNegatives</th><td>69.96</td><td class="grp is-best">71.59</td><td class="delta up">+1.63</td><td class="grp">70.32</td><td class="delta up">+0.36</td></tr>
+<tr class="total"><th scope="row">RTEB-16 mean</th><td>72.56</td><td class="grp">73.32</td><td class="delta up">+0.76</td><td class="grp is-best">74.62</td><td class="delta up">+2.06</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-notes">Both models start from the same stock checkpoint and are scored by the same sealed runner; its stock scores agree on all 16 tasks. Codex's $1,000 was metered with a price table that overcharged two of the models it called; at list prices it spent $607. Claude Code is deferred.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot-ed"><div class="footer-brand"><img src="../../assets/salesforce.svg" alt="Salesforce"><div><strong>SFR-AutoR&amp;D</strong><small>Salesforce AI Research · 2026</small></div></div><div class="footer-links"><a href="../../">Overview</a><a href="../">AutoR&amp;D-Engineer</a><a href="../../trainforge/">TrainForge</a><a href="../../training_service/">AutoInfra</a></div><div class="fine">Apache Arrow, USearch, pandas, mlpack and River are independent open-source projects; Codex CLI is developed by OpenAI. Performance figures are point-in-time measurements under controlled conditions. © 2026 Salesforce, Inc.</div></footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.task-picker [role="tab"]'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+  function select(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(i); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      select((i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
+    });
+  });
+  function fromHash() {
+    var id = location.hash.slice(1);
+    var el = id && document.getElementById(id);
+    var panel = el && el.closest('.task-panel');
+    if (!panel) return;
+    select(panels.indexOf(panel));
+    requestAnimationFrame(function () { el.scrollIntoView({ block: 'start' }); });
+  }
+  select(0);
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  var chart = document.querySelector('.result-chart[data-motion="on"]');
+  if (chart && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { chart.classList.add('is-visible'); io.disconnect(); } });
+    }, { threshold: 0.3 });
+    io.observe(chart);
+  } else if (chart) { chart.classList.add('is-visible'); }
+})();
+</script>
+</body>
+</html>
