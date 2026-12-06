@@ -25,7 +25,7 @@
 .engineer-research-heading{margin-bottom:1.4rem}
 .engineer-page .engineer-research-heading .section-title{margin-bottom:.85rem}
 .engineer-research-heading>p{font-size:.94rem;line-height:1.8;color:var(--text-secondary);max-width:790px}
-.engineer-results-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #d4e3ef;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#fff,#f3f9ff);box-shadow:0 3px 14px #032d6005}
+.engineer-results-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #d4e3ef;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#fff,#f3f9ff);box-shadow:0 3px 14px #032d6005}
 .engineer-result{display:flex;flex-direction:column;min-width:0;padding:1.7rem 1.8rem;scroll-margin-top:calc(var(--nav-h) + var(--subnav-h) + 24px)}
 .engineer-result+.engineer-result{border-left:1px solid #d4e3ef}
 .engineer-result-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1rem}
@@ -39,6 +39,7 @@
 .engineer-result-link{display:inline-flex;align-items:center;justify-content:space-between;gap:1rem;align-self:flex-start;margin-top:auto;min-height:40px;padding:.25rem 0;font-size:.86rem;line-height:1.5;font-weight:600;color:var(--sf-blue-deep);text-decoration:none}
 .engineer-result-link:hover{text-decoration:underline;text-underline-offset:4px}
 .engineer-result a:focus-visible{outline:3px solid var(--sf-blue);outline-offset:4px;border-radius:3px}
+@media(max-width:1000px){.engineer-results-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.engineer-result:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid #d4e3ef}}
 @media(max-width:760px){.engineer-results-panel{grid-template-columns:1fr}.engineer-result+.engineer-result{border-left:0;border-top:1px solid #d4e3ef}.engineer-result{padding:1.5rem}.engineer-result>p{margin-bottom:.8rem}}
 @media(max-width:480px){.engineer-result{padding:1.25rem}.engineer-result-heading{gap:.7rem}.engineer-result h3{font-size:1.2rem}.engineer-result>p{font-size:.875rem}.engineer-result-link{font-size:.81rem}.engineer-research-heading>p{font-size:.875rem}}
 .engineer-page .team{padding:2rem 0}
